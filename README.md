@@ -68,6 +68,27 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 
 </details>
 
+<details open>
+<summary><h2>Performance</h2></summary>
+
+What to expect when you play it. These are the figures of the author's prototype: yours will differ with your cells, your volume
+and your plugins.
+
+| | |
+|---|---|
+| **Start-up** | about **45 seconds** from switch-on to the first sound (about two minutes the very first time, while the guitar builds its catalogue of plugins) |
+| **Delay** | **5.3 ms** with a buffer of 256 samples (simple presets), **10.7 ms** with 512 (heavy presets): see the note below |
+| **Volume** | it can get loud: more than enough to play in a room |
+| **Playing time** | about **4 to 5 hours** at a medium volume, on the two 18650 cells (3,500 mAh each, about 21.5 Wh usable); about 8 hours switched on without playing |
+| **Power draw** | about **5 W** while playing at a medium volume, about **2.5 W** when you are not playing |
+| **Charging** | about **3 hours** from empty to full, through the USB-C socket of the guitar. **Use a 5 V charger only** |
+
+*The delay is the length of the buffer itself, calculated at 48 kHz (the usual sampling rate of PipeWire): 256 samples last 5.3 ms,
+512 samples 10.7 ms. From the string to the speaker the total is a little longer, because the USB interface and the sound chip add
+their own delay; that total was not measured. How to choose the buffer: [`docs/02-sound.md`](docs/02-sound.md#buffer-size-and-delay).*
+
+</details>
+
 <details>
 <summary><h2>Wiring diagram</h2></summary>
 
@@ -254,7 +275,7 @@ contributor to the project.
 |---|---|
 | **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |
 | **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |
-| **Active time** | about 140 hours (a pause of up to 30 minutes counts as work), in 176 sessions |
+| **Active time** | about 210 hours (a pause of up to three hours counts as work), in 127 sessions |
 | **Text** | the author's messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
 | **Tools** | Claude made 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
 | **Files sent** | 390 by the author (screenshots, photos, backups, models, PDFs), and 99 long texts pasted |

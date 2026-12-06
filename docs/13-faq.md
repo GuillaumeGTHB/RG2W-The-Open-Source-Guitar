@@ -72,9 +72,18 @@ It starts on the first preset of the button list. Double-click the button just a
 ## Power
 
 **How long does the battery last?**
-The page shows an estimate of the runtime left in the *Stats* tab, computed from the measured consumption. The pack of the
-prototype is 2 × 18650 cells of 3,500 mAh in series, about 21.5 Wh usable. The real duration depends on the volume and on the
-plugins you use.
+On the author's prototype: about **4 to 5 hours** of playing at a medium volume (the guitar draws about 5 W), and about 8 hours
+switched on without playing (about 2.5 W). The pack is 2 × 18650 cells of 3,500 mAh in series, about 21.5 Wh usable. The real
+duration depends on the volume and on the plugins you use. The page shows an estimate of the runtime left in the *Stats* tab,
+computed from the measured consumption.
+
+**How long does a charge take, and which charger?**
+About **3 hours** from empty to full, through the USB-C socket of the guitar. Use a **5 V charger only**
+([`01-tour.md`](01-tour.md#the-battery)).
+
+**How long before I can play, and what is the delay?**
+About 45 seconds from switch-on to the first sound. The delay of the buffer is 5.3 ms at 256 samples and 10.7 ms at 512
+([`02-sound.md`](02-sound.md#buffer-size-and-delay)).
 
 **Can I use a different battery?**
 Yes: set the capacity and the voltages of your pack in the code ([`08-customising.md`](08-customising.md#change-the-battery-pack)). The

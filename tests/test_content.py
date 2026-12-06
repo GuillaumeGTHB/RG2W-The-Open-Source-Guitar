@@ -208,7 +208,7 @@ def t_docs(c):
     c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')
     # README layout: every section folds (markdown only renders inside <details> after a blank line), the logo is shown
     c.check(readme.count('<details') == readme.count('</details>') >= 9, 'the README has balanced collapsible blocks (%d)' % readme.count('<details'))
-    for title in ('Start here', 'Wiring diagram', 'What it does', 'The web page',
+    for title in ('Start here', 'Performance', 'Wiring diagram', 'What it does', 'The web page',
                   'Project status \u2014 please read before you start',
                   'Quick install', 'Repository layout', 'Tests', 'Author, licence and credits'):
         c.contains(readme, '<summary><h2>%s</h2></summary>' % title, 'the README section "%s" is a collapsible block' % title)
@@ -227,6 +227,7 @@ def t_docs(c):
     check_credits(c, readme)
     check_print_layout(c, readme)
     check_release_text(c, readme)
+    check_performance(c, readme)
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')
     c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
@@ -274,7 +275,7 @@ def check_credits(c, readme):
     c.check('### Claude in numbers' in credits, 'the credits have their numbers')
     table = credits[credits.index('### Claude in numbers'):]
     for need in ('| **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |',
-                 '| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |', '176 sessions', '3,111 calls',
+                 '| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |', '127 sessions', '3,111 calls',
                  '| **Files sent** | 390 by the author ', '| **Last 2 days**',
                  '| **Cost** | about 135 euros: 22 euros a month for the 187 days of the project |'):
         c.check(need in table, 'the numbers say: %s' % need.strip('| ')[:50])
@@ -283,6 +284,31 @@ def check_credits(c, readme):
     c.check(open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read().count('Guillaume HAOUY') == 1, 'the copyright line of the licence stays the author\'s')
     build = open(os.path.join(REPO, 'docs/book/build.py'), encoding='utf-8').read()
     c.check('with <b>Claude</b> (Anthropic)' in build, 'the covers of the PDF credit Claude next to the author')
+
+
+def check_performance(c, readme):
+    """The figures of use (start-up, delay, playing time, power draw, charging) are in one drawer, high in the README and apart
+    from the parts list; the guides that repeat them agree with it."""
+    i = readme.index('<summary><h2>Performance</h2></summary>')
+    c.check(readme.index('<summary><h2>Start here</h2></summary>') < i < readme.index('<summary><h2>Wiring diagram</h2></summary>'),
+            'the Performance drawer comes right after "Start here", before everything else')
+    c.check(readme[:i].rstrip().endswith('<details open>'), 'the Performance drawer is open')
+    block = readme[i:readme.index('</details>', i)]
+    for text in ('about **45 seconds**', 'about **4 to 5 hours**', 'about **5 W**', 'about **2.5 W**', 'about **3 hours**',
+                 '**Use a 5 V charger only**', 'that total was not measured'):
+        c.contains(block, text, 'the Performance drawer says: ' + text.replace('*', ''))
+    c.check(not re.search(r'MRB045|MP1584|INA219|XYSP|WM8960|BMS|GPIO', block), 'the Performance drawer lists no part: the parts are in the hardware chapter')
+    for samples in (128, 256, 512, 1024):                      # the delay of a buffer, at 48 kHz
+        ms = '%.1f ms' % (samples / 48.0)
+        c.check(samples not in (256, 512) or ms in block, 'the Performance drawer gives %d samples as %s' % (samples, ms))
+    sound = open(os.path.join(REPO, 'docs/02-sound.md'), encoding='utf-8').read()
+    c.check(all('| %d |' % s in sound and ('%.1f ms' % (s / 48.0)) in sound for s in (128, 256, 512, 1024)), 'the sound guide gives the delay of each buffer')
+    for name, text in (('docs/01-tour.md', '**5 V charger only**'), ('docs/04-hardware.md', '**5 V charger only**'),
+                       ('docs/13-faq.md', '**5 V charger only**')):
+        c.contains(open(os.path.join(REPO, name), encoding='utf-8').read(), text, name + ' says that the charger must be 5 V')
+    faq = open(os.path.join(REPO, 'docs/13-faq.md'), encoding='utf-8').read()
+    for text in ('**4 to 5 hours**', 'about 5 W', 'about 2.5 W', '**3 hours**', '5.3 ms', '10.7 ms'):
+        c.contains(faq, text, 'the FAQ gives: ' + text.replace('*', ''))
 
 
 def check_release_text(c, readme):

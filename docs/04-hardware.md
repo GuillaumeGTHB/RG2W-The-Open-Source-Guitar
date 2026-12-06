@@ -46,7 +46,7 @@ What the diagram shows, in short:
 | Battery measurement | **INA219** module (I²C, address `0x40`) | 0.1 Ω shunt resistor |
 | Battery | 2 × **18650** in series (2S1P), 3,500 mAh each (EFEST cells on the author's guitar) | voltage range used: 6.0 V (empty) to 8.2 V (full); ≈ 21.5 Wh usable |
 | Protection | **2S 8.4 V BMS** (low cut-off around 6.0 V) | **essential**: the software measures, it does not protect |
-| Charging | **2S MRB045** charger + panel USB‑C socket + charge LED | |
+| Charging | **2S MRB045** charger + panel USB‑C socket + charge LED | feed it with a **5 V charger only**; about 3 hours for a full charge |
 | Pi power supply | **MP1584** DC‑DC converter set to 5 V | sized for the Pi + the two amplifiers; **set the no-load voltage before connecting the Pi** |
 | Controls | 1 metal **6 V RGB** push button (momentary, built-in RGB LED); 1 **Bourns EC11** encoder with push switch; 2 **push‑pull** potentiometers (volume: power switch; tone: GPIO 4); 1 status LED, 3–6 V | pinout below |
 
@@ -116,7 +116,7 @@ receives power. Nothing here is specific to this project; it is the usual way to
    show `40`); the iRig; then the amplifiers **with the volume at its minimum** and the speakers.
 8. **First sound**: turn the volume up slowly. If you hear a loud hum, a buzz or nothing at all, stop and read
    [`10-troubleshooting.md`](10-troubleshooting.md#no-sound).
-9. **Charging**: plug the USB-C socket of the panel into a charger and check that the charge LED of the module lights up, then
+9. **Charging**: plug the USB-C socket of the panel into a **5 V charger** (no other voltage) and check that the charge LED of the module lights up, then
    that the pack voltage goes up, in the header of the page or with the multimeter. The first time, stay near the guitar and
    feel whether the battery gets hot: it should stay at room temperature or slightly warm.
 

@@ -129,10 +129,11 @@ from clipping. Download them from the *Recordings* tab, or with `scp`.
 - **Level**: one short click on the encoder (the three flashes described above), the battery pill at the top of the page, and
   the *Stats* tab (percentage, runtime left, consumption, voltage).
 - **Low battery**: at 15 % or below (and not charging), the RGB LED blinks.
-- **Charging**: plug a USB-C charger into the panel socket (the dedicated 2S charger has its own LED). The guitar detects
-  charging from the direction of the current, and does not show the low-battery alert while it charges.
+- **Charging**: plug a **5 V** USB-C charger into the panel socket (the dedicated 2S charger has its own LED). A full charge takes
+  about 3 hours. The guitar detects charging from the direction of the current, and does not show the low-battery alert while it
+  charges.
 
-  > **Warning**: use only the charger of the guitar, and never charge a lithium pack without its protection board (see
+  > **Warning**: feed the charging socket with a **5 V charger only**, and never charge a lithium pack without its protection board (see
   > [`04-hardware.md`](04-hardware.md)).
 
 - **Estimates** (percentage, runtime) are computed from the voltage and the measured current; they are an estimate, not a
