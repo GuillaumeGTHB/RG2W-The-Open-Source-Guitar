@@ -7,7 +7,7 @@
 
 ## Sample presets
 
-These are the custom presets of the prototype: amp and effect settings in a given style ("Scorpions Lead",
+These are my custom presets: amp and effect settings in a given style ("Scorpions Lead",
 "Slash Lead", "JCM800"…). Their names cite guitarists or songs **as a mere indication of style**; they do not reproduce
 any recording. To try one:
 

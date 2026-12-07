@@ -91,7 +91,7 @@ sudo tar xzf Backup_DD_MM_YY_HHhMM.tar.gz -C /  # put every file back where it w
 sudo reboot
 ```
 
-> **Note**: this restoration has been used on the author's guitar (the last full rebuild restored the application files and the
+> **Note**: I have used this restoration on my guitar (my last full rebuild restored the application files and the
 > compiled `mod-host` from a backup), but not with this exact command on a blank card. The page also carries the **installation
 > procedure** itself: *Settings → Backup → System → Show procedure*, so that it is at hand even without this guide.
 

@@ -102,7 +102,7 @@ def plan(licence_text):
              'What the guitar is, what it does, how to play it and how to shape its sound. '
              'Start here, whether or not you plan to build one.',
              [ch('glance', 'RG2W at a glance', 'What the project is, what it does and what state it is in.',
-                 Piece(readme, drop=('Start here', 'Wiring diagram', 'Repository layout', 'Tests', 'Author, licence and credits'))),
+                 Piece(readme, drop=('Start here', 'Wiring diagram', 'Repository layout', 'Tests', 'Licence and credits'))),
               ch('tour', 'A tour of the guitar', 'Switch on, play, change the sound: the whole guitar in one sitting.',
                  Piece('docs/01-tour.md')),
               ch('sound', 'Sound: presets, plugins and tunings',
@@ -146,8 +146,8 @@ def plan(licence_text):
               ch('overlay', 'Protecting the WiFi profile (optional)',
                  'Keep a known-good copy of the network profile, so that a power cut cannot lock you out.',
                  Piece('extras/nm-overlay/README.md')),
-              ch('credits', 'Author, licence and credits', 'Who made it, what it may be used for, and what it relies on.',
-                 Piece(readme, keep=('Author, licence and credits',), strip_heading=True),
+              ch('credits', 'Licence and credits', 'Who made it, what it may be used for, and what it relies on.',
+                 Piece(readme, keep=('Licence and credits',), strip_heading=True),
                  Piece(text='## The licence\n\n```\n%s\n```\n' % licence_text.strip(), drop_h1=False))])]
     front = Chapter('howto', 'How to use this guide', 'Where to start, in which order to read, and how the pages are written.',
                     [Piece('docs/README.md', drop=('The PDF edition', 'The guides, in reading order'))], label='Start here')
@@ -331,8 +331,8 @@ class Book:
         self.md = MarkdownIt('commonmark', {'html': True}).enable('table')
         licence = (REPO / 'LICENSE').read_text(encoding='utf-8')
         readme = (REPO / 'README.md').read_text(encoding='utf-8')
-        m = re.search(r'Created by \*\*([^*]+)\*\*', readme)
-        self.author = m.group(1) if m else ''
+        m = re.search(r'Copyright \(c\) \d{4} (.+)', licence)
+        self.author = m.group(1).strip() if m else ''
         m = re.search(r'git clone (https://github\.com/[^\s]+?)(?:\.git)?\s', readme)
         self.repo_url = (opts.repo_url or (m.group(1) if m else '')).rstrip('/')
         self.front, self.parts = plan(licence)
@@ -497,7 +497,7 @@ class Book:
                 '<li><b>Battery gauge, Bluetooth and WiFi</b>: your phone can play along, and the guitar makes its own network '
                 'when none is around.</li></ul>'
                 '<div class="pics">%s</div>'
-                '<p class="cap">The electronics in the back of the body, the lower edge with its USB-C socket, and the prototype '
+                '<p class="cap">The electronics in the back of the body, the lower edge with its USB-C socket, and the guitar '
                 'during the build.</p>'
                 '<div class="qrbox"><div class="qr"><img src="%s" alt="QR code of the project page"></div>'
                 '<div class="qrtext"><b>Free and open source</b><br>The code, the wiring diagram, the tests and this guide are '

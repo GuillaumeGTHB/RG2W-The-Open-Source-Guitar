@@ -4,11 +4,11 @@ This protection is **optional** and is not installed by `tools/deploy.py`.
 
 ## What it is for
 
-On the prototype, NetworkManager's WiFi profiles (`/etc/NetworkManager/system-connections/`) are mounted as an
+On my guitar, NetworkManager's WiFi profiles (`/etc/NetworkManager/system-connections/`) are mounted as an
 **overlay**: a "golden" folder (`/etc/NetworkManager/system-connections-golden/`) holds the known-good profile, and any
 change made on top of it is stored in memory (`/run/nm-overlay/`) and disappears at shutdown. The idea: a profile lost or
 damaged by a power cut cannot prevent the guitar from finding its WiFi at the next boot.
-This is a design assumption, not a reproduced failure.
+This is an assumption: I have not reproduced the failure.
 
 A consequence to be aware of: **as long as the overlay is active, a profile created or modified with `nmcli` is not kept
 after a reboot**. This is intended; it is also why the `guitarfx-wifi` service recreates its profiles at every startup

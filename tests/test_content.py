@@ -210,7 +210,7 @@ def t_docs(c):
     c.check(readme.count('<details') == readme.count('</details>') >= 9, 'the README has balanced collapsible blocks (%d)' % readme.count('<details'))
     for title in ('Start here', 'Performance', 'Wiring diagram', 'What it does', 'The web page',
                   'Project status \u2014 please read before you start',
-                  'Quick install', 'Repository layout', 'Tests', 'Author, licence and credits'):
+                  'Quick install', 'Repository layout', 'Tests', 'Licence and credits'):
         c.contains(readme, '<summary><h2>%s</h2></summary>' % title, 'the README section "%s" is a collapsible block' % title)
     c.check(not re.search(r'</summary>\n[^\n]', readme), 'a blank line follows every <summary> (needed to render the markdown inside)')
     intro = re.sub(r'<!--.*?-->', '', readme.split('<details', 1)[0], flags=re.S)       # what a visitor reads before any drawer
@@ -228,10 +228,11 @@ def t_docs(c):
     check_print_layout(c, readme)
     check_release_text(c, readme)
     check_performance(c, readme)
+    check_voice(c, readme)
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')
-    c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
-    c.contains(readme, AUTHOR, 'the README names the author')
+    c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the holder of the copyright')
+    c.contains(readme, AUTHOR, 'the README gives the name of the guitar\'s maker')
 
 
 # ------------------------------------------------------------------------------------- photos and videos
@@ -262,28 +263,57 @@ def mp4_boxes(data):
 
 
 def check_credits(c, readme):
-    """The credits name the author, the six months of the project and Claude, who worked on it, with the numbers of the
-    conversation (the PDF takes this section as appendix C)."""
-    credits = readme[readme.index('<summary><h2>Author, licence and credits</h2></summary>'):]
+    """The README says at its top that the project was made with the help of AI; the credits give the numbers of the conversation and end
+    with two lines, me with my e-mail address, then Claude with the models; the guides do not come back to the AI (the PDF takes
+    this section as appendix C)."""
+    top = readme.split('<details', 1)[0]
+    c.check('**This project was made entirely with the help of AI.**' in top and 'Anthropic' in top,
+            'the top of the README says that the project was made with the help of AI')
+    c.check('write the code' in top and 'GitHub repository' in top and 'write the documentation' in top,
+            'the top of the README says what the AI helped with: the code, the repository, the documentation')
+    credits = readme[readme.index('<summary><h2>Licence and credits</h2></summary>'):]
     credits = credits[:credits.index('</details>')]
-    c.check('**Guillaume HAOUY**' in credits and 'from May to December 2026' in credits, 'the credits name the author and the six months of the project')
-    c.check('### Built with Claude' in credits and 'Anthropic' in credits, 'the credits credit Claude, the AI assistant of Anthropic')
-    c.check('**17,590 messages** (8,784 from the author and 8,806 from Claude)' in credits, 'the credits give the messages: the total, then each side')
-    c.check(8784 + 8806 == 17590, 'the two sides add up to the total')
-    c.check('Claude Sonnet 4.5' in credits and 'Claude Sonnet 5.5' in credits, 'the credits say from which model to which')
-    c.check('a week' in credits and 'one day' in credits, 'the credits say what a day with the later model is worth')
-    c.check('### Claude in numbers' in credits, 'the credits have their numbers')
-    table = credits[credits.index('### Claude in numbers'):]
+    c.check('from May to December 2026' in credits, 'the credits give the six months of the project')
+    c.check(credits.rstrip().endswith('- **Guillaume HAOUY**, guillaumehaouy@gmail.com\n- **Claude** (AI), Sonnet 4.5 \u2192 5.5'),
+            'the credits end with me and my e-mail address, then Claude and the models')
+    c.check('### Claude in numbers' in credits, 'the credits keep their numbers')
+    table = credits[credits.index('### Claude in numbers'):credits.index('### Credits')]
     for need in ('| **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |',
-                 '| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |', '127 sessions', '3,111 calls',
-                 '| **Files sent** | 390 by the author ', '| **Last 2 days**',
+                 '| **Messages** | 17,590 (8,784 from me, 8,806 from Claude) |', '127 sessions', '3,111 calls',
+                 '| **Files sent** | 390 by me ', '| **Last 2 days**',
                  '| **Cost** | about 135 euros: 22 euros a month for the 187 days of the project |'):
         c.check(need in table, 'the numbers say: %s' % need.strip('| ')[:50])
+    c.check(8784 + 8806 == 17590, 'the two sides add up to the total')
     c.check(round(187 / 30.4 * 22) == 135, 'the cost is 22 euros a month over the 187 days')
     c.check(not re.search(r'(?i)busiest|record day|per month|each month', table), 'no breakdown by month and no record day')
-    c.check(open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read().count('Guillaume HAOUY') == 1, 'the copyright line of the licence stays the author\'s')
+    outside = re.sub(r'\*\*This project was made entirely with the help of AI\.\*\*.*?\n\n', '', readme, flags=re.S)
+    outside = outside.replace(table, '')
+    outside = outside.replace('- **Claude** (AI), Sonnet 4.5 \u2192 5.5', '')
+    c.check('Claude' not in outside, 'the README names Claude at its top, in the numbers and in the last lines of the credits, nowhere else')
+    c.check(not re.search(r'Built with Claude|a week with Sonnet', readme), 'no story of the work with Claude in the README')
+    for path in files('docs/*.md', 'examples/README.md', 'extras/**/README.md'):
+        c.check('Claude' not in open(path, encoding='utf-8').read(), '%s does not come back to the AI' % rel(path))
+    c.check(open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read().count('Guillaume HAOUY') == 1, 'the copyright line of the licence is the one of the maker')
     build = open(os.path.join(REPO, 'docs/book/build.py'), encoding='utf-8').read()
-    c.check('with <b>Claude</b> (Anthropic)' in build, 'the covers of the PDF credit Claude next to the author')
+    c.check('with <b>Claude</b> (Anthropic)' in build, 'the covers of the PDF credit Claude next to the maker')
+
+
+def check_voice(c, readme):
+    """The README and the guides speak in the first person: **I** is the maker of the guitar, **we** is Claude and me, and a sentence
+    has no subject when it is Claude's own doing. Nobody is talked about as "the author", as "the prototype" of someone, or as "he"."""
+    third = re.compile(r"(?i)\bthe author\b|\bauthor's\b|\bthe prototype\b|\bprototype's\b|\bhe\b|\bhis\b|\bhim\b|\bhimself\b")
+    pages = ['README.md'] + [rel(p) for p in files('docs/*.md', 'docs/book/README.md', 'examples/README.md', 'extras/**/README.md',
+                                                  'tools/README.md', 'tests/README.md')]
+    for name in pages:
+        text = open(os.path.join(REPO, name), encoding='utf-8').read()
+        text = re.sub(r'<!--.*?-->|```.*?```|`[^`\n]*`', '', text, flags=re.S)           # comments and code are not prose
+        found = sorted(set(m.group(0).lower() for m in third.finditer(text)))
+        c.check(not found, '%s: nobody is talked about in the third person (%s)' % (name, ', '.join(found) or 'none found'))
+    credits = readme[readme.index('<summary><h2>Licence and credits</h2></summary>'):]
+    c.check(credits.lstrip().split('\n', 1)[1].lstrip().startswith('I designed this guitar'), 'the credits begin in the first person')
+    guides = open(os.path.join(REPO, 'docs/README.md'), encoding='utf-8').read()
+    c.check('**we** is' not in credits and '**We** is' not in guides, 'neither the credits nor the guides explain who "I" and "we" are')
+    c.check('I have not measured' in readme and 'my guitar' in readme, 'the README says "my guitar" and what I have not measured')
 
 
 def check_performance(c, readme):
@@ -295,7 +325,7 @@ def check_performance(c, readme):
     c.check(readme[:i].rstrip().endswith('<details open>'), 'the Performance drawer is open')
     block = readme[i:readme.index('</details>', i)]
     for text in ('about **45 seconds**', 'about **4 to 5 hours**', 'about **5 W**', 'about **2.5 W**', 'about **3 hours**',
-                 '**Use a 5 V charger only**', 'that total was not measured'):
+                 '**Use a 5 V charger only**', 'I have not measured that total'):
         c.contains(block, text, 'the Performance drawer says: ' + text.replace('*', ''))
     c.check(not re.search(r'MRB045|MP1584|INA219|XYSP|WM8960|BMS|GPIO', block), 'the Performance drawer lists no part: the parts are in the hardware chapter')
     for samples in (128, 256, 512, 1024):                      # the delay of a buffer, at 48 kHz
@@ -421,6 +451,7 @@ ALLOWED_LINES = (
     'https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar',
 )
 AUTHOR = 'Guillaume HAOUY'
+AUTHOR_EMAIL = 'guillaumehaouy@gmail.com'      # public in the README only, like the name
 AUTHOR_FILES = ('LICENSE', 'README.md')      # the author's name is public in these two files, and nowhere else
 
 
@@ -446,6 +477,8 @@ def t_no_personal_data(c):
             text = text.replace(allowed, '')
         if rel(path) in AUTHOR_FILES:
             text = text.replace(AUTHOR, '')
+        if rel(path) == 'README.md':
+            text = text.replace(AUTHOR_EMAIL, '')
         for pattern, what in patterns:
             m = re.search(pattern, text)
             c.check(not m, '%s: %s found (%r)' % (rel(path), what, m.group(0) if m else ''))

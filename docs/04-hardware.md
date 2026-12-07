@@ -1,6 +1,6 @@
 # Hardware and wiring
 
-This document describes what the **code** expects, with the prototype's wiring diagram below. Any component that is
+This document describes what the **code** expects, with my wiring diagram below. Any component that is
 electrically equivalent to those in the list will do. **Check the wiring with a multimeter before applying power**: a
 mistake on a lithium battery is not one you get to make twice.
 
@@ -8,7 +8,7 @@ mistake on a lithium battery is not one you get to make twice.
 
 ![RG2W wiring diagram: Raspberry Pi Zero 2 W + WM8960 HAT, iRig UA, two XYSP-5W amplifier modules, 2×18650 battery with 2S BMS, 2S charger, MP1584 converter, INA219, RGB button, EC11 encoder, push-pull potentiometers and LED](images/schema-cablage.jpg)
 
-*Diagram drawn by the author of the project (file: [`images/schema-cablage.jpg`](images/schema-cablage.jpg); open it full size, the text is readable).*
+*Diagram drawn by me (file: [`images/schema-cablage.jpg`](images/schema-cablage.jpg); open it full size, the text is readable).*
 
 The red stars mark the guitar's **original components** that were kept as they are (output jack, volume and tone
 potentiometers): their original connections are preserved even though they are not drawn.
@@ -25,13 +25,13 @@ What the diagram shows, in short:
 - **Controls**: illuminated RGB button, status LED, EC11 encoder and the tone push‑pull potentiometer (GPIO 4); see the
   pinout below.
 
-## The prototype during the build
+## My guitar during the build
 
 <p align="center">
-<a href="images/photos/rg2w-build.jpg"><img src="images/photos/rg2w-build.jpg" height="480" alt="The body of the author's guitar, seen from the back with the covers off: two small speakers, boards and wiring in the cavities, and below the body two 18650 cells in a holder"></a>
+<a href="images/photos/rg2w-build.jpg"><img src="images/photos/rg2w-build.jpg" height="480" alt="The body of my guitar, seen from the back with the covers off: two small speakers, boards and wiring in the cavities, and below the body two 18650 cells in a holder"></a>
 </p>
 
-*The body of the author's guitar, opened during the build: the two small speakers, the boards and the wiring in the cavities of the body; below it, two 18650 cells in a holder, and a USB-C connector on its cable.*
+*The body of my guitar, opened during the build: the two small speakers, the boards and the wiring in the cavities of the body; below it, two 18650 cells in a holder, and a USB-C connector on its cable.*
 
 ## Parts list
 
@@ -42,16 +42,16 @@ What the diagram shows, in short:
 | Guitar input | **IK Multimedia iRig UA** USB interface | the name of the sound card (`alsa_input.usb-IK_Multimedia_iRig_UA-00…`) is written in the code; for another USB interface see [customising](08-customising.md#use-another-usb-audio-interface) |
 | Audio output | I²S HAT with a **WM8960** codec (Raspberry Pi Zero + WM8960 HAT) | used with the `wm8960-soundcard` overlay; its headphone output feeds the amplifiers |
 | Amplification | 2 × **XYSP‑5W** amplifier modules | powered from 5 V; their mute is driven by the Pi (anti-"pop" and headphone mode) |
-| Speakers | 2 × speakers matching the amplifiers (5 W, 40 mm, 4 Ω on the author's guitar) | |
+| Speakers | 2 × speakers matching the amplifiers (I use 5&nbsp;W, 40&nbsp;mm, 4&nbsp;Ω) | |
 | Battery measurement | **INA219** module (I²C, address `0x40`) | 0.1 Ω shunt resistor |
-| Battery | 2 × **18650** in series (2S1P), 3,500 mAh each (EFEST cells on the author's guitar) | voltage range used: 6.0 V (empty) to 8.2 V (full); ≈ 21.5 Wh usable |
+| Battery | 2 × **18650** in series (2S1P), 3,500 mAh each (I use EFEST cells) | voltage range used: 6.0 V (empty) to 8.2 V (full); ≈ 21.5 Wh usable |
 | Protection | **2S 8.4 V BMS** (low cut-off around 6.0 V) | **essential**: the software measures, it does not protect |
 | Charging | **2S MRB045** charger + panel USB‑C socket + charge LED | feed it with a **5 V charger only**; about 3 hours for a full charge |
 | Pi power supply | **MP1584** DC‑DC converter set to 5 V | sized for the Pi + the two amplifiers; **set the no-load voltage before connecting the Pi** |
 | Controls | 1 metal **6 V RGB** push button (momentary, built-in RGB LED); 1 **Bourns EC11** encoder with push switch; 2 **push‑pull** potentiometers (volume: power switch; tone: GPIO 4); 1 status LED, 3–6 V | pinout below |
 
-> **Cell capacity**: the author's guitar uses two EFEST 18650 cells of 3,500 mAh, which is what the code counts
-> (`CELL_MAH = 3500`). The inscription "ICR18650 1800 mAh" drawn on the cells of the diagram is a drawing mistake. Only the
+> **Cell capacity**: my guitar has two EFEST 18650 cells of 3,500 mAh, which is what the code counts
+> (`CELL_MAH = 3500`). The inscription "ICR18650 1800 mAh" on the cells of my diagram is a mistake in my drawing. Only the
 > **real** capacity of your own cells matters: if it differs, correct `CELL_MAH` (see below), otherwise the percentage and
 > the runtime shown will be wrong.
 

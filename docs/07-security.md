@@ -21,7 +21,7 @@ password is public.
 ## The web terminal
 
 The *Terminal* tab runs commands **with the rights of the `rg2w` user** (15 seconds maximum per command).
-On the prototype this user can also become `root` without a password (`sudo`), so giving access to the terminal
+On my guitar this user can also become `root` without a password (`sudo`), so giving access to the terminal
 amounts to giving full control of the system.
 
 The tab as it looks, and the notice shown while it is disabled ([step by step](03-web-page.md#8-terminal-tab)):
@@ -52,8 +52,8 @@ Limits to be aware of:
 - the protection against repeated attempts is in memory (it starts again from zero when the service restarts);
 - the password typed in the page stays in the field as long as the page is open.
 
-Until this repository was prepared, this password was **hard-coded in the code and in the page**; the new behaviour has
-not yet been tried on the guitar itself (it is covered by the automated tests).
+Until this repository was prepared, this password was **hard-coded in the code and in the page**; we replaced it. I installed
+the new behaviour on my guitar on 3 December 2026 and have hardly used it yet; the automated tests cover it.
 
 ## WiFi
 
@@ -91,7 +91,7 @@ The files in `src/etc/sudoers.d/` list what the programs need:
 
 These rules are broad: `tar`, `rm` and `chown` run as `root` can modify any file. The WiFi service is restarted by the page
 with `sudo systemctl restart guitarfx-wifi`, which assumes that `rg2w` already has a broader `sudo` (this is the case on
-the prototype). `tools/deploy.py` checks each file with `visudo -c` before installing it.
+my guitar). `tools/deploy.py` checks each file with `visudo -c` before installing it.
 
 The `guitarfx-wifi` service runs as `root` (it drives NetworkManager, `rfkill` and `iw`); it only reads
 `/boot/firmware/wifi.txt` and opens no network port.

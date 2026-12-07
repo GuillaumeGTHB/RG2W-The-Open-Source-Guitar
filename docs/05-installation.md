@@ -1,7 +1,7 @@
 # Installation
 
-> **Status**: `tools/deploy.py` is tested on a simulated file system (see `tests/`). The complete procedure, from a
-> blank SD card to a working guitar, has **not been replayed end to end** in this form: the last full rebuild on real
+> **Status**: `tools/deploy.py` is tested on a simulated file system (see `tests/`). I have **not replayed the complete
+> procedure end to end**, from a blank SD card to a working guitar, in this form: my last full rebuild on real
 > hardware restored the application files, and the compiled `mod-host`, from a backup archive, whereas this guide
 > installs the files with `tools/deploy.py` and builds `mod-host` (step 4). Each step says how to check that it
 > worked; if in doubt, open an *issue* with the output of the failing command.
@@ -70,8 +70,8 @@ new identity: run `ssh-keygen -R rg2w.local` on your computer, then connect agai
 
 On a battery-powered build, a power cut can leave NetworkManager's WiFi profile damaged and the Pi unreachable. The
 optional overlay in [`../extras/nm-overlay/README.md`](../extras/nm-overlay/README.md) keeps a known-good copy of the
-profile. It was the **first** step of the last complete rebuild on real hardware, done before any package was installed,
-so that the network was known to be solid before the long downloads. Skip it if you prefer; nothing else depends on it.
+profile. It was the **first** step of my last complete rebuild on real hardware, done before any package was installed,
+so that I knew the network was solid before the long downloads. Skip it if you prefer; nothing else depends on it.
 After its reboot, `mount | grep system-connections` must show an `overlay` and `ping -c1 8.8.8.8` must answer.
 
 ## 2. System packages
@@ -93,7 +93,7 @@ fixed (`guitarfx_lv2.py`) and each plugin's settings are read with `lv2info` (pa
 
 `python3-aubio` is **required by both tuners** (the guitar's, started by a long press on the encoder, and the page's
 *Tuner* tab): the pitch detection is done with `aubio`, imported when a tuner starts. It is a regular Debian package
-for `arm64` in Debian 13. Reference versions on the prototype: `python3-aubio` 0.4.9 (Debian package) and
+for `arm64` in Debian 13. Versions on my guitar: `python3-aubio` 0.4.9 (Debian package) and
 `pi-ina219` 1.4.1 (installed by `pip`, with its dependencies, in `~/.local`).
 
 Check: `python3 -c "import flask, RPi.GPIO, ina219, aubio; print('ok')"` must print `ok`.
@@ -111,7 +111,7 @@ sudo apt-get install -y ./toobamp_<version>_<architecture>.deb       # apt-get, 
 ls /usr/lib/lv2 | grep -i toob                                       # must list *.lv2 folders
 ```
 
-The version used during development is **1.2.75**. A newer version should work but has not been tried; avoid an
+The version I used is **1.2.75**. A newer version should work, but I have not tried one; avoid an
 "experimental" (pre-release) version. The exact file name may vary from one release to the next: take the one shown on
 the page.
 
@@ -134,8 +134,8 @@ which mod-host               # must print /usr/local/bin/mod-host
 ```
 
 The build dependencies (`libreadline-dev`, `liblilv-dev`, `libfftw3-dev`, `libjack-jackd2-dev`) are in the package list
-of step 2. The version/commit of `mod-host` used on the prototype is not recorded (the program does not print its
-version), and this build has not been replayed on a blank card. If it fails, copy the error message into an *issue*.
+of step 2. I did not record the version/commit of `mod-host` used on my guitar (the program does not print its
+version), and I have not replayed this build on a blank card. If it fails, copy the error message into an *issue*.
 
 ## 5. Get the repository and deploy
 

@@ -55,7 +55,7 @@ The *Volume range* is the part of the volume scale (0 to 127) that the encoder m
 
 ## The six sample presets
 
-They live in the `examples/` folder and are **not installed by default**: they are the custom presets of the author's
+They live in the `examples/` folder and are **not installed by default**: they are the custom presets of my
 guitar. Their names cite guitarists or songs **as a mere indication of style**; no recording is included. To install one,
 see [`../examples/README.md`](../examples/README.md).
 
@@ -82,7 +82,7 @@ see [`08-customising.md`](08-customising.md)). They come from five families:
 | **Guitarix** | *Gx …* | `guitarix-lv2` |
 | **Zam** | *Zam …* | `zam-plugins` |
 | **ToobAmp** | *TooB …* | the `.deb` of the ToobAmp release (installation step 3) |
-| **MDA** | *Overdrive*, *MDA Delay* | `mda-lv2` (**not** in the installation list: the presets of the guitar do not use them; if they do not load, install this package, which has not been tried) |
+| **MDA** | *Overdrive*, *MDA Delay* | `mda-lv2` (**not** in the installation list: the presets of the guitar do not use them; if they do not load, install this package, which I have not tried) |
 
 | Group | Plugins | Names |
 |---|---|---|
@@ -129,13 +129,13 @@ offers four values (*Effects* tab, [`03-web-page.md`](03-web-page.md#322-buffer-
 | Value | Name in the page | Delay of the buffer | Note |
 |---|---|---|---|
 | 128 | Low latency | 2.7 ms | the shortest delay, the most demanding |
-| 256 | Balanced | 5.3 ms | the value set at startup, before any preset is loaded; the author's choice for simple presets |
-| 512 | Stable | 10.7 ms | **the value of all the delivered presets**; the author's choice for heavy presets |
+| 256 | Balanced | 5.3 ms | the value set at startup, before any preset is loaded; my choice for simple presets |
+| 512 | Stable | 10.7 ms | **the value of all the delivered presets**; my choice for heavy presets |
 | 1024 | Very stable | 21.3 ms | the longest delay, the most robust |
 
 The delay is the buffer divided by the sampling rate, calculated at 48 kHz (the usual rate of PipeWire). It is the length of the
 buffer alone: the USB interface and the sound chip add their own delay, so the whole way from the string to the speaker is a little
-longer (it was not measured).
+longer (I have not measured it).
 
 If you hear crackles, choose a larger buffer or remove a plugin. The value is stored in the preset (press *Save*) and applied
 every time the preset is loaded. The guitar also keeps a separate buffer for Bluetooth sound

@@ -58,7 +58,7 @@ are also the **chapter numbers of the PDF edition** (`RG2W-Guide.pdf`, attached 
   unless a chapter says otherwise.
 - **Settings → Backup → System** means: open the *Settings* tab of the page, then the *Backup* section, then *System*.
 - *A note* marks something to know; a **Warning** marks something that can damage the hardware, lose data or expose a secret.
-- The project is **one prototype**. Whatever has been tested on the real guitar is said so; whatever has not been is said too.
+- The project is **one prototype**. Whatever I have tested on my guitar is said so; whatever I have not tested is said too.
 
 ## The PDF edition
 

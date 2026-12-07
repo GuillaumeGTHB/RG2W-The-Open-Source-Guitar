@@ -10,12 +10,12 @@ An electric guitar with its own effects processor, amplifiers, battery and web p
 You play, and you shape the sound from your phone. See the [README](../README.md) and [`01-tour.md`](01-tour.md).
 
 **Is it a finished product?**
-No. It is **one guitar, one prototype**, shared with its code, its wiring diagram and its guides so that you can understand it,
-reuse parts of it or build your own. Installing from a blank SD card with these guides has not been replayed end to end yet: if
+No. It is **my guitar, one prototype**, which I share with its code, its wiring diagram and its guides so that you can understand it,
+reuse parts of it or build your own. I have not yet replayed, end to end, the installation from a blank SD card with these guides: if
 you try, your feedback is welcome. See *Project status* in the [README](../README.md).
 
 **Do I need a particular guitar?**
-No. The diagram is the one of the author's guitar. Any electric guitar with enough room for the electronics will do; the
+No. The diagram is the one of my guitar. Any electric guitar with enough room for the electronics will do; the
 original output jack, volume potentiometer and tone potentiometer are kept ([`04-hardware.md`](04-hardware.md)).
 
 **What do I need to know to build it?**
@@ -24,14 +24,14 @@ software side: opening an SSH session and pasting commands. No programming is ne
 want to change it.
 
 **Can I use another Raspberry Pi, or another sound card?**
-The code is written for the **Raspberry Pi Zero 2 W** with a **WM8960** HAT and an **iRig UA** interface. Other boards or
-interfaces have not been tried; for another USB interface see [`08-customising.md`](08-customising.md#use-another-usb-audio-interface).
+The code is written for the **Raspberry Pi Zero 2 W** with a **WM8960** HAT and an **iRig UA** interface. I have not tried other boards or
+interfaces; for another USB interface see [`08-customising.md`](08-customising.md#use-another-usb-audio-interface).
 
 **What is the licence? Can I reuse it?**
 The code is under the **MIT** licence: you may use, modify and share it, keeping the copyright notice. The third-party software
 it uses (PipeWire, mod-host, the plugins, Flask…) keeps its own licence and is installed from its official sources. The names of
-the sample presets cite guitarists and songs only as an indication of style. See *Author, licence and credits* in the
-[README](../README.md). This is not legal advice.
+the sample presets cite guitarists and songs only as an indication of style. See *Licence and credits* at the end of the
+README (appendix C of the PDF). This is not legal advice.
 
 **Is there a French version?**
 The guides are in English. The page of the guitar can be switched to **French** in *Settings → General → Language*, and you
@@ -46,7 +46,7 @@ Zero 2 W. If the sound crackles, raise the buffer size ([`02-sound.md`](02-sound
 
 **What is the delay between the string and the sound?**
 It depends on the buffer size: 128, 256, 512 (the default of the delivered presets) or 1024. A smaller buffer gives a shorter
-delay and asks more of the processor. The total delay has not been measured for this project.
+delay and asks more of the processor. I have not measured the total delay.
 
 **Can I add my own amplifiers or pedals?**
 Any **LV2** plugin that you can install on the Pi can be added to the catalogue
@@ -72,7 +72,7 @@ It starts on the first preset of the button list. Double-click the button just a
 ## Power
 
 **How long does the battery last?**
-On the author's prototype: about **4 to 5 hours** of playing at a medium volume (the guitar draws about 5 W), and about 8 hours
+On my guitar: about **4 to 5 hours** of playing at a medium volume (the guitar draws about 5 W), and about 8 hours
 switched on without playing (about 2.5 W). The pack is 2 × 18650 cells of 3,500 mAh in series, about 21.5 Wh usable. The real
 duration depends on the volume and on the plugins you use. The page shows an estimate of the runtime left in the *Stats* tab,
 computed from the measured consumption.

@@ -117,7 +117,7 @@ The code is written for the **IK Multimedia iRig UA**. The name of its sound car
 | `etc/wireplumber/wireplumber.conf.d/55-no-auto-irig.conf` | the node name, so that PipeWire does not connect the interface by itself |
 | `home/rg2w/.config/wireplumber/wireplumber.conf.d/55-irig-nosplit.conf` | the node name; this rule also forces the input to **one channel (front left)**, which is how the iRig is used |
 
-This has not been tried with another interface. If your interface has two channels or other port names, adjust the
+I have not tried another interface. If your interface has two channels or other port names, adjust the
 channel in `INPUT_SOURCE` (`capture_FL`, `capture_FR`, …).
 
 ## Use other GPIO pins

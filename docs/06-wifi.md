@@ -67,7 +67,7 @@ The *Network* drawer, step by step with screenshots: [`03-web-page.md`](03-web-p
 
 > Saving from the page writes to `/boot/firmware/wifi.txt` with the rights of the `rg2w` user. If the page answers with a
 > permission error, the boot partition is mounted read-only for that user on your system: edit the file over SSH
-> (`sudo nano`). This point has not been verified on a fresh installation.
+> (`sudo nano`). I have not verified this point on a fresh installation.
 
 ## The fallback access point and its password
 
@@ -77,7 +77,7 @@ guitar's page. Choose your own: `deploy.py --first-install` generates a random o
 already have a `wifi.txt`, add the line `AP_PASSWORD=…`.
 
 The access point is on channel 6, WPA2 (CCMP); NetworkManager hands out addresses to the clients (connection sharing
-`ipv4.method shared`, which uses `dnsmasq`, present on the prototype).
+`ipv4.method shared`, which uses `dnsmasq`, present on my guitar).
 
 ## No WiFi power saving
 

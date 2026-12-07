@@ -3,6 +3,9 @@
 > An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
 > the sound from your phone: no computer, no pedalboard.
 
+**This project was made entirely with the help of AI.** Claude, the AI assistant of Anthropic, helped me write the code, set up
+this GitHub repository and write the documentation.
+
 <p align="center">
 <a href="docs/images/photos/rg2w-front.jpg"><img src="docs/images/photos/rg2w-front.jpg" width="22%" alt="The RG2W guitar on its stand, seen from the front: a black electric guitar with a small blue light ring on the body"></a>
 <a href="docs/images/photos/rg2w-inside.jpg"><img src="docs/images/photos/rg2w-inside.jpg" width="40%" alt="The back of the guitar with its covers off: two small speakers, and boards and wiring in the cavities of the body"></a>
@@ -18,7 +21,7 @@ push-pull pots. Everything else is done from a **web page served by the guitar i
 recorder, battery statistics, WiFi. When no known network is in range, the guitar creates its own WiFi access point, so that
 it can always be reached.
 
-It is a one-guitar DIY project, shared with its code, its wiring diagram, its installation guide and its tests, so that you
+This is my DIY guitar. I share it with its code, its wiring diagram, its installation guide and its tests, so that you
 can understand it, reuse parts of it or build your own.
 It is **one prototype**: open *Project status* below before you start. Everything the guitar and its page can do is listed in *What it does*.
 
@@ -71,7 +74,7 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 <details open>
 <summary><h2>Performance</h2></summary>
 
-What to expect when you play it. These are the figures of the author's prototype: yours will differ with your cells, your volume
+What to expect when you play it. These are the figures of my guitar: yours will differ with your cells, your volume
 and your plugins.
 
 | | |
@@ -85,7 +88,7 @@ and your plugins.
 
 *The delay is the length of the buffer itself, calculated at 48 kHz (the usual sampling rate of PipeWire): 256 samples last 5.3 ms,
 512 samples 10.7 ms. From the string to the speaker the total is a little longer, because the USB interface and the sound chip add
-their own delay; that total was not measured. How to choose the buffer: [`docs/02-sound.md`](docs/02-sound.md#buffer-size-and-delay).*
+their own delay; I have not measured that total. How to choose the buffer: [`docs/02-sound.md`](docs/02-sound.md#buffer-size-and-delay).*
 
 </details>
 
@@ -94,7 +97,7 @@ their own delay; that total was not measured. How to choose the buffer: [`docs/0
 
 [![RG2W wiring diagram](docs/images/schema-cablage.jpg)](docs/images/schema-cablage.jpg)
 
-*Diagram drawn by the author. Details, parts list and GPIO pinout: [`docs/04-hardware.md`](docs/04-hardware.md).*
+*My wiring diagram. Details, parts list and GPIO pinout: [`docs/04-hardware.md`](docs/04-hardware.md).*
 
 The path of the sound, and what controls it:
 
@@ -174,15 +177,15 @@ The step-by-step screenshots look like this:
 <details>
 <summary><h2>Project status — please read before you start</h2></summary>
 
-- The code in this repository is **the code running in the guitar** (one guitar, one prototype). Two changes were made
-  while preparing this repository: the web terminal password (it used to be hard-coded) and the WiFi page (the server no
-  longer sends the WiFi password to the page). They are covered by the automated tests and were installed on the author's
-  guitar on 3 December 2026; they have had little real-world use so far. See [`docs/07-security.md`](docs/07-security.md).
+- The code in this repository is **the code running in my guitar** (one guitar, one prototype). While preparing this
+  repository, we made two changes: the web terminal password (it used to be hard-coded) and the WiFi page (the server no
+  longer sends the WiFi password to the page). The automated tests cover them, and I installed them on my guitar on
+  3 December 2026; I have hardly used them since. See [`docs/07-security.md`](docs/07-security.md).
 - The automated tests (over 2,400 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
   electrical or audio behaviour. See [`tests/`](tests/) and the *Tests* section below.
-- **Installing from a blank SD card with this repository has not been replayed end to end yet**: the deployment script is
-  tested on a fake file system, and the procedure ([`docs/05-installation.md`](docs/05-installation.md)) reuses the steps that were
-  used to build the guitar, but nobody has followed it from scratch. If you do, your feedback is very welcome (issues
+- **I have not yet replayed, end to end, the installation from a blank SD card with this repository**: the deployment script is
+  tested on a fake file system, and the procedure ([`docs/05-installation.md`](docs/05-installation.md)) reuses the steps I
+  used to build the guitar, but I have not followed it from scratch. If you do, your feedback is very welcome (issues
   are open).
 - `mod-host` is **not** shipped as a binary: you build it (GPL-3.0), see the guide.
 - The web page has **no authentication**, except for the terminal: use it on a network you trust. Read
@@ -245,10 +248,10 @@ tests touches the network or the system of the machine running them.
 </details>
 
 <details>
-<summary><h2>Author, licence and credits</h2></summary>
+<summary><h2>Licence and credits</h2></summary>
 
-Created by **Guillaume HAOUY**, who designed the guitar, built it and tried every part of it on the real instrument, over about
-six months, from May to December 2026. Code under the **MIT** licence (see [`LICENSE`](LICENSE)). Third-party software
+I designed this guitar, built it and tried every part of it on the real instrument, over about six months,
+from May to December 2026. The code is under the **MIT** licence (see [`LICENSE`](LICENSE)). Third-party software
 (PipeWire, mod-host, the Guitarix / Calf / ToobAmp / Zam LV2 plugins, Flask, etc.) keeps its own licence; it is installed
 from its official sources and is not redistributed here, with one exception:
 `src/home/rg2w/.config/wireplumber/scripts/monitors/bluez.lua` is a modified copy of a WirePlumber script (MIT,
@@ -256,34 +259,29 @@ from its official sources and is not redistributed here, with one exception:
 tones created for the project.
 
 The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style: the
-presets reproduce no recording, and no sheet music is included. The videos of the introduction show the author playing short
+presets reproduce no recording, and no sheet music is included. The videos of the introduction show me playing short
 passages of well-known songs, one with each of the presets *Clean*, *Chorus* and *Disto*.
-
-### Built with Claude
-
-The author did not work alone: the project was built in conversation with **Claude**, the AI assistant of Anthropic, who did a
-large part of the work. The software of the guitar and of its web page, the tests, the installation tool, the documentation and
-this guide were written with Claude, from the author's ideas and requirements, then tried on the real guitar. On 4 December 2026
-the conversation held **17,590 messages** (8,784 from the author and 8,806 from Claude). He began with **Claude Sonnet 4.5** and
-finished with **Claude Sonnet 5.5** at its *Extra* effort level, a much more capable model: on a comparable task, he reckons
-that one day of work with it takes the project about as far as a week with Sonnet 4.5. Claude is credited here as a
-contributor to the project.
 
 ### Claude in numbers
 
 | | |
 |---|---|
 | **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |
-| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |
+| **Messages** | 17,590 (8,784 from me, 8,806 from Claude) |
 | **Active time** | about 210 hours (a pause of up to three hours counts as work), in 127 sessions |
-| **Text** | the author's messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
+| **Text** | my messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
 | **Tools** | Claude made 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
-| **Files sent** | 390 by the author (screenshots, photos, backups, models, PDFs), and 99 long texts pasted |
+| **Files sent** | 390 by me (screenshots, photos, backups, models, PDFs), and 99 long texts pasted |
 | **Last 2 days** | 3 and 4 December, the repository and this guide: about 9.5 hours of active work, about 430 million tokens processed (mostly the conversation read again at each step), about 14,400 lines added and 2,000 removed by Claude's editing tools |
 | **Cost** | about 135 euros: 22 euros a month for the 187 days of the project |
 
-*Counted on 4 December 2026 from the data export of the author's Claude account, which holds the whole project. Tokens are estimated
+*Counted on 4 December 2026 from the data export of my Claude account, which holds the whole project. Tokens are estimated
 from the text (3.5 to 4 characters per token); the export gives neither the tokens billed nor the model of each message. The cost is
 the monthly subscription, not a price per token.*
+
+### Credits
+
+- **Guillaume HAOUY**, guillaumehaouy@gmail.com
+- **Claude** (AI), Sonnet 4.5 → 5.5
 
 </details>
