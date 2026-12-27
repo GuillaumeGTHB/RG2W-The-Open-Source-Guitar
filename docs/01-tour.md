@@ -157,7 +157,7 @@ sound on the guitar input**. It is disabled by default.
 - **Home network**: from a phone or a computer on the same network, open **`http://rg2w.local`** (the name given in the
   Raspberry Pi Imager). If your system does not resolve `.local` names, use the IP address of the guitar, shown by your router.
 - **No known network**: the guitar creates its own WiFi network, **`RG2W`**. Join it from your phone (the password is in
-  `wifi.txt`, see [`06-wifi.md`](06-wifi.md)), then open **`http://192.168.4.1`**.
+  `wifi.txt`, see [`06-wifi.md`](06-wifi.md)), then open **`http://rg2w/`** (or `http://192.168.4.1`).
 - **Bluetooth**: on your phone, pair with **RG2W** (no code). The phone then plays **through the guitar**: its music is mixed
   with your playing, which is handy to play along. A sound is played at each connection and disconnection, and the status LED
   flashes every 5 seconds while a device is connected. The volume of the incoming sound, its buffer and the two sounds are in

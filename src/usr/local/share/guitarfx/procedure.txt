@@ -75,8 +75,9 @@ File /boot/firmware/wifi.txt (editable from a PC, or from the page Settings > Ne
     AP_SSID=RG2W                    (optional: fallback access point)
     AP_PASSWORD=...                 (optional: 8 to 63 characters)
 At startup the guitarfx-wifi service connects the Pi to this network (if in range), otherwise to an already known network,
-otherwise it creates the WPA2 fallback access point "RG2W" (address 192.168.4.1, web page at http://192.168.4.1).
-It leaves the access point (if it has no client) as soon as the network is back.
+otherwise it creates the WPA2 fallback access point "RG2W" (address 192.168.4.1, web page at http://rg2w/ or http://192.168.4.1).
+It checks every 5 s: network lost -> the access point opens a few seconds later; access point without client -> it looks
+for the network every 15 s and joins it as soon as it is in range (an access point in use is never shut down).
 Apply without rebooting (the SSH/page connection may drop):
 sudo systemctl restart guitarfx-wifi
 journalctl -u guitarfx-wifi -n 50 --no-pager

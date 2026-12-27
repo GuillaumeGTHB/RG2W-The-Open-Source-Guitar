@@ -25,6 +25,7 @@ spec.loader.exec_module(wifi)
 REAL_RUN = wifi.run
 LOGS = []
 CLOCK = [1000.0]
+UPTIME = 1240.0
 
 
 def esc(text):
@@ -38,6 +39,11 @@ class FakeNM:
     def __init__(self, visible=None, profiles=None, hidden=(), state='disconnected', active='', blocked=False, clients=0):
         self.visible = dict(visible or {})          # SSID -> WPA password (None = open network)
         self.hidden = set(hidden)                   # visible to the radio but not listed by a scan
+        self.stale = set()                          # switched off a moment ago: still in the lists, with an old age
+        self.hidden_profiles = set()                # profiles for a hidden network
+        self.scan_rc, self.scan_err = 0, ''         # failure of `iw dev wlan0 scan`
+        self.busy_once = False                      # the first `iw scan` answers "busy"
+        self.ap_fail = False                        # the access point cannot be created
         self.profiles = dict(profiles or {})        # name -> {'ssid', 'psk', 'mode', 'args'}
         self.state, self.active, self.blocked = state, active, blocked
         self.clients, self.iw_rc = clients, 0
@@ -47,6 +53,31 @@ class FakeNM:
     def add_known(self, name, ssid, psk):
         self.profiles[name] = {'ssid': ssid, 'psk': psk, 'mode': 'infrastructure', 'args': []}
         self.visible.setdefault(ssid, psk)
+
+    def drop(self, ssid, stale=False):
+        """The network disappears (hotspot switched off): the Pi loses it if it was connected to it."""
+        self.visible.pop(ssid, None)
+        if stale:
+            self.stale.add(ssid)
+        p = self.profiles.get(self.active)
+        if self.state == 'connected' and p and p['ssid'] == ssid:
+            self.state, self.active = 'disconnected', ''
+
+    def iw_scan_text(self):
+        """Like `iw dev wlan0 scan`: the age is given twice (boottime and "ms ago"), as recent versions do."""
+        blocks = []
+        for i, ssid in enumerate([x for x in self.visible if x not in self.hidden] + sorted(self.stale - set(self.visible))):
+            age = 20.0 if ssid not in self.visible else 0.15
+            blocks.append('BSS aa:bb:cc:00:00:%02x(on wlan0)\n\tlast seen: %.3fs [boottime]\n\tfreq: 2437\n'
+                          '\tsignal: -50.00 dBm\n\tlast seen: %d ms ago\n\tSSID: %s\n'
+                          % (i, UPTIME - age, age * 1000, ssid.replace('\\', '\\\\')))
+        return ''.join(blocks)
+
+    def scans(self):
+        return [c for c in self.calls if c[:4] == ['iw', 'dev', 'wlan0', 'scan']]
+
+    def nmcli_scans(self):
+        return [c for c in self.calls if c[:1] == ['nmcli'] and 'wifi' in c and 'list' in c]
 
     # -- helpers
     def status(self):
@@ -62,6 +93,13 @@ class FakeNM:
         if prog == 'iw':
             if self.iw_rc:
                 return self.iw_rc, '', 'iw: not found'
+            if args[3:4] == ['scan']:
+                if self.busy_once:
+                    self.busy_once = False
+                    return 240, '', 'command failed: Device or resource busy (-16)'
+                if self.scan_rc:
+                    return self.scan_rc, '', self.scan_err
+                return 0, self.iw_scan_text(), ''
             return 0, ''.join('Station aa:bb:cc:dd:ee:%02x (on wlan0)\n' % i for i in range(self.clients)), ''
         if prog != 'nmcli':
             return 127, '', 'unknown program'
@@ -80,13 +118,15 @@ class FakeNM:
             conn = self.active if self.status() == 'connected' else '--'
             return 0, 'eth0:ethernet:unavailable:--\nwlan0:wifi:%s:%s' % (self.status(), esc(conn)), ''
         if a[:3] == ['device', 'wifi', 'list']:
-            return 0, '\n'.join(esc(s) for s in self.visible if s not in self.hidden), ''
+            return 0, '\n'.join(esc(s) for s in list(self.visible) + sorted(self.stale) if s not in self.hidden), ''
         if a[:2] == ['connection', 'show'] and len(a) == 2:
             return 0, '\n'.join('%s:802-11-wireless' % esc(n) for n in self.profiles), ''
         if a[:3] == ['connection', 'show', 'id']:
             p = self.profiles.get(a[3])
             if not p:
                 return 10, '', 'Error: %s - no such connection profile.' % a[3]
+            if fields == '802-11-wireless.hidden':
+                return 0, '%s:%s' % (fields, 'yes' if a[3] in self.hidden_profiles else 'no'), ''
             return 0, '%s:%s' % (fields, p['ssid']), ''          # multiline mode: value not escaped
         if a[:3] == ['connection', 'delete', 'id']:
             if a[3] in self.profiles:
@@ -108,6 +148,8 @@ class FakeNM:
             p = self.profiles.get(a[3])
             if not p:
                 return 10, '', 'Error: unknown connection %s' % a[3]
+            if p['mode'] == 'ap' and self.ap_fail:
+                return 4, '', 'Error: Connection activation failed: the access point cannot start'
             if p['mode'] == 'ap' or self._joinable(p):
                 self.state, self.active = 'connected', a[3]
                 return 0, 'Connection successfully activated', ''
@@ -130,6 +172,7 @@ class FakeNM:
 def install(nm):
     wifi.run = nm.run
     wifi._now = lambda: CLOCK[0]
+    wifi._uptime = lambda: UPTIME
 
     def sleep(s):
         CLOCK[0] += s
@@ -147,6 +190,17 @@ def sup_for(text, **kw):
 
 def logs():
     return '\n'.join(LOGS)
+
+
+def run_for(sup, seconds, until=None):
+    """The service loop, in virtual time: a check every CHECK_S. Returns the seconds elapsed (stops when until() is true)."""
+    t0 = CLOCK[0]
+    while CLOCK[0] - t0 < seconds:
+        if until and until():
+            break
+        wifi._sleep(wifi.CHECK_S)
+        sup.tick()
+    return CLOCK[0] - t0
 
 
 # ----------------------------------------------------------------------------------------------- pure functions
@@ -185,6 +239,34 @@ def t_config(c):
 
     c.eq(wifi.split_terse(r'a\:b:c\\d:'), ['a:b', 'c\\d', ''], 'splitting nmcli lines (escapes)')
     c.eq(wifi.split_terse(''), [''], 'empty line')
+
+
+def t_iw_scan_parsing(c):
+    text = ('BSS aa:bb:cc:00:00:01(on wlan0) -- associated\n\tlast seen: 1239.900s [boottime]\n\tsignal: -41.00 dBm\n'
+            '\tlast seen: 100 ms ago\n\tSSID: Guillaume\n'
+            'BSS aa:bb:cc:00:00:02(on wlan0)\n\tlast seen: 1220.000s [boottime]\n\tlast seen: 20000 ms ago\n\tSSID: Gone\n'
+            'BSS aa:bb:cc:00:00:03(on wlan0)\n\tlast seen: 1.5s ago\n\tSSID: My Net\n'
+            'BSS aa:bb:cc:00:00:04(on wlan0)\n\tlast seen: 1232.000s [boottime]\n\tSSID: Old boottime\n'
+            'BSS aa:bb:cc:00:00:05(on wlan0)\n\tlast seen: 1238.000s [boottime]\n\tSSID: Recent boottime\n'
+            'BSS aa:bb:cc:00:00:06(on wlan0)\n\tSSID: No age\n'
+            'BSS aa:bb:cc:00:00:07(on wlan0)\n\tlast seen: 50 ms ago\n\tSSID: \n'
+            'BSS aa:bb:cc:00:00:08(on wlan0)\n\tlast seen: 50 ms ago\n\tSSID: \\x00\\x00\\x00\n'
+            'BSS aa:bb:cc:00:00:09(on wlan0)\n\tlast seen: 50 ms ago\n\tSSID: Caf\\xc3\\xa9 \\\\ 2\n')
+    got = wifi.parse_iw_scan(text, 1240.0)
+    c.eq(got, {'Guillaume', 'My Net', 'Recent boottime', 'No age', 'Caf\u00e9 \\ 2'},
+         'iw scan: only the networks heard in the last %d s (ms ago, s ago, boottime), escapes decoded' % wifi.SEEN_MAX_S)
+    c.eq(wifi.parse_iw_scan(text, None), {'Guillaume', 'My Net', 'Old boottime', 'Recent boottime', 'No age', 'Caf\u00e9 \\ 2'},
+         'without the uptime, a "boottime" age cannot be used: the entry is kept (the "ms ago" ones still filter)')
+    c.eq(wifi.parse_iw_scan('', 1240.0), set(), 'empty scan')
+    c.eq(wifi.parse_iw_scan('garbage\n', 1240.0), set(), 'unreadable text')
+
+
+def t_access_point_name(c):
+    path = os.path.join(REPO, 'src/etc/NetworkManager/dnsmasq-shared.d/rg2w.conf')
+    with open(path, encoding='utf-8') as f:
+        lines = [x.strip() for x in f if x.strip() and not x.lstrip().startswith('#')]
+    c.eq(lines, ['address=/rg2w/' + wifi.AP_ADDRESS.split('/')[0]],
+         'the name http://rg2w leads to the access point address (%s)' % wifi.AP_ADDRESS.split('/')[0])
 
 
 def t_run_masks_secrets(c):
@@ -335,55 +417,241 @@ def t_tick_lost_and_recover(c):
     c.eq(nm.state, 'connecting', 'connection in progress: left alone')
 
 
-def t_tick_access_point(c):
+def t_lost_network_opens_access_point_at_once(c):
+    # connected to the phone's hotspot, which is switched off
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\nAP_PASSWORD=accesspoint1\n', visible={'Guillaume': 'secretpass1'})
+    nm.profiles['Guillaume'] = {'ssid': 'Guillaume', 'psk': 'secretpass1', 'mode': 'infrastructure', 'args': []}   # golden profile
+    sup.start()
+    c.eq(nm.active, 'rg2w-wifi', 'start: connected to Guillaume')
+    nm.drop('Guillaume')
+    n = len(nm.calls)
+    t = run_for(sup, 120, until=lambda: nm.active == 'rg2w-ap')
+    c.eq(nm.active, 'rg2w-ap', 'hotspot off: the access point RG2W opens by itself')
+    c.check(t <= wifi.LOST_S + 2 * wifi.CHECK_S, 'and without waiting: %d s of checks (limit %d s)' % (t, wifi.LOST_S + 2 * wifi.CHECK_S))
+    c.eq(nm.profiles['rg2w-ap']['ssid'], 'RG2W', 'named RG2W')
+    c.eq(len([x for x in nm.calls[n:] if 'up' in x and 'rg2w-wifi' in x]), 0, 'no connection attempt to the absent network (no 30 s wait)')
+    c.eq(len([x for x in nm.calls[n:] if 'device' in x and 'connect' in x]), 0, 'the golden profile of an absent network is not tried either')
+
+    # NetworkManager and the radio still list the hotspot switched off a moment ago: it must not count
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n', visible={'Guillaume': 'secretpass1'})
+    sup.start()
+    nm.drop('Guillaume', stale=True)
+    n = len(nm.calls)
+    run_for(sup, 120, until=lambda: nm.active == 'rg2w-ap')
+    c.eq(nm.active, 'rg2w-ap', 'stale lists (nmcli and iw): access point all the same')
+    ups = [x for x in nm.calls[n:] if x[:2] == ['nmcli', '--wait'] and 'up' in x and 'rg2w-wifi' in x]
+    c.eq(len(ups), 0, 'no attempt to join the network heard 20 s ago (%d)' % len(ups))
+
+    # "connecting" for too long counts as a loss
     nm, sup = sup_for('SSID=Home\nPASSWORD=secretpass1\n')
     sup.start()
-    c.eq(nm.active, 'rg2w-ap', 'start: access point')
-    nm.visible['Home'] = 'secretpass1'                # the network comes back (hotspot switched on after the Pi)
+    c.eq(nm.active, 'rg2w-ap', 'start without network: access point')
+    nm.state, nm.active = 'connecting', ''
+    n = len(nm.added())
+    run_for(sup, wifi.CONNECTING_MAX_S - wifi.CHECK_S)
+    c.eq(len(nm.added()), n, 'connecting for less than %d s: nothing is done' % wifi.CONNECTING_MAX_S)
+    run_for(sup, 2 * wifi.CHECK_S + 1)
+    c.eq(nm.active, 'rg2w-ap', 'connecting for more than %d s: access point' % wifi.CONNECTING_MAX_S)
 
-    sup.tick()
-    c.eq(nm.active, 'rg2w-ap', 'before the delay: the access point stays')
-    nm.clients = 1
-    CLOCK[0] += wifi.AP_RETRY_S + 1
-    sup.tick()
-    c.eq(nm.active, 'rg2w-ap', 'a device is connected: the access point is never shut down')
-    c.check('rg2w-ap' in nm.profiles, 'and its profile still exists')
-
-    nm.clients = 0
-    CLOCK[0] += wifi.AP_RETRY_S + 1
-    LOGS.clear()
-    sup.tick()
-    c.eq(nm.active, 'rg2w-wifi', 'nobody left: the Pi joins the network that came back')
-    c.check('rg2w-ap' not in nm.profiles, 'access point deleted')
-    c.eq(sup.quiet, False, 'quiet mode reset')
-
-    # network still absent: the access point is resumed without noise in the log
+    # an access point that cannot start: attempts are spaced, the log is not flooded
     nm, sup = sup_for('SSID=Home\nPASSWORD=secretpass1\n')
+    nm.ap_fail = True
     sup.start()
+    n = len([x for x in nm.added() if 'rg2w-ap' in x])
     LOGS.clear()
-    for _ in range(3):
-        CLOCK[0] += wifi.AP_RETRY_S + 1
-        sup.tick()
-    c.eq(nm.active, 'rg2w-ap', 'the access point comes back while the network is still absent')
-    c.eq(len(LOGS), 0, 'without filling the log (%d lines)' % len(LOGS))
+    run_for(sup, 200)
+    tries = len([x for x in nm.added() if 'rg2w-ap' in x]) - n
+    c.check(tries <= 200 // wifi.RETRY_MIN_S + 1, 'access point impossible: %d attempts in 200 s (at most one every %d s)' % (tries, wifi.RETRY_MIN_S))
+    c.check(len([x for x in LOGS if 'impossible' in x]) <= 1, 'the failure is logged once')
 
-    # no network to join: the access point is left alone
+
+def t_access_point_scans_and_rejoins(c):
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n')
+    sup.start()
+    c.eq(nm.active, 'rg2w-ap', 'no network: access point')
+    c.eq(len(nm.scans()), 1, 'startup: a single scan (iw) for the whole attempt')
+    c.eq(len(nm.nmcli_scans()), 0, 'nmcli did not scan (iw gives a fresh answer)')
+    LOGS.clear()
+    n0 = len(nm.scans())
+    run_for(sup, 60)
+    c.eq(nm.active, 'rg2w-ap', 'the network is still absent: the access point stays')
+    k = len(nm.scans()) - n0
+    c.check(3 <= k <= 4, 'one scan every %d s: %d scans in 60 s' % (wifi.SCAN_S, k))
+    c.eq(len(nm.nmcli_scans()), 0, 'never nmcli (it cannot scan in access point mode)')
+    c.eq(len(LOGS), 0, 'nothing in the log while nothing changes (%d lines)' % len(LOGS))
+    c.check(not [x for x in nm.calls if x[:3] == ['nmcli', 'connection', 'delete'] and 'rg2w-ap' in x[3:]][1:],
+            'the access point never flickers between two scans')
+
+    nm.visible['Guillaume'] = 'secretpass1'            # the hotspot is switched on
+    t = run_for(sup, 120, until=lambda: nm.active == 'rg2w-wifi')
+    c.eq(nm.active, 'rg2w-wifi', 'the guitar joins Guillaume by itself')
+    c.check(t <= wifi.SCAN_S + wifi.CHECK_S, 'in %d s at most after the hotspot is on (%d s)' % (wifi.SCAN_S + wifi.CHECK_S, t))
+    c.check('rg2w-ap' not in nm.profiles, 'access point closed')
+    c.contains(logs(), 'Connected: Guillaume', 'log: connected')
+    c.eq(sup.join_backoff, wifi.JOIN_BACKOFF_MIN_S, 'pause reset')
+
+    # and back again: hotspot off, access point, hotspot on, ... (several round trips)
+    for i in range(3):
+        nm.drop('Guillaume')
+        run_for(sup, 120, until=lambda: nm.active == 'rg2w-ap')
+        c.eq(nm.active, 'rg2w-ap', 'round trip %d: hotspot off -> access point' % (i + 1))
+        nm.visible['Guillaume'] = 'secretpass1'
+        run_for(sup, 120, until=lambda: nm.active == 'rg2w-wifi')
+        c.eq(nm.active, 'rg2w-wifi', 'round trip %d: hotspot on -> Guillaume' % (i + 1))
+
+    # known network (not wifi.txt) coming into range
+    nm, sup = sup_for('')
+    nm.profiles['Guillaume'] = {'ssid': 'Guillaume', 'psk': 'gpass12345', 'mode': 'infrastructure', 'args': []}
+    sup.start()
+    c.eq(nm.active, 'rg2w-ap', 'known network absent: access point')
+    nm.visible['Guillaume'] = 'gpass12345'
+    run_for(sup, 60, until=lambda: nm.active == 'Guillaume')
+    c.eq(nm.active, 'Guillaume', 'known network back: joined')
+
+    # nothing to join: no scan at all
     nm, sup = sup_for('')
     sup.start()
-    CLOCK[0] += wifi.AP_RETRY_S + 1
-    n = len(nm.added())
-    sup.tick()
-    c.eq(len(nm.added()), n, 'no network configured or known: access point kept as it is')
+    n = len(nm.scans())
+    run_for(sup, 90)
+    c.eq(len(nm.scans()), n, 'no network configured or known: no scan, the access point stays')
+    c.eq(nm.active, 'rg2w-ap', 'access point kept')
 
-    # "iw" missing: a single warning
+    # the radio heard the network a moment ago (cache): not enough to leave the access point
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n', visible={'Guillaume': 'secretpass1'})
+    sup.start()
+    nm.drop('Guillaume', stale=True)
+    n = len(nm.added())
+    run_for(sup, 90)
+    c.eq(nm.active, 'rg2w-ap', 'old entry in the scan: the access point stays')
+    c.eq(len([x for x in nm.added()[n:] if 'rg2w-wifi' in x]), 0, 'and nothing is tried')
+
+
+def t_access_point_in_use_is_kept(c):
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n')
+    sup.start()
+    nm.clients = 1
+    nm.visible['Guillaume'] = 'secretpass1'
+    n = len(nm.scans())
+    run_for(sup, 120)
+    c.eq(nm.active, 'rg2w-ap', 'a device uses the access point: it is never shut down')
+    c.eq(len(nm.scans()), n, 'and no scan is made (it would cut the device off)')
+    nm.clients = 0
+    run_for(sup, 60, until=lambda: nm.active == 'rg2w-wifi')
+    c.eq(nm.active, 'rg2w-wifi', 'the device leaves: Guillaume is joined within the next scan')
+
+
+def t_access_point_scan_failures(c):
+    # iw busy once (NetworkManager scanning at the same time): one more try
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n')
+    sup.start()
+    nm.visible['Guillaume'] = 'secretpass1'
+    nm.busy_once = True
+    run_for(sup, 60, until=lambda: nm.active == 'rg2w-wifi')
+    c.eq(nm.active, 'rg2w-wifi', 'scan "busy": second try, then joined')
+
+    # the driver cannot scan in access point mode: blind retry every AP_RETRY_S, said once
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n')
+    sup.start()
+    nm.scan_rc, nm.scan_err = 240, 'command failed: Operation not supported (-95)'
+    nm.visible['Guillaume'] = 'secretpass1'
+    LOGS.clear()
+    t = run_for(sup, wifi.AP_RETRY_S + 3 * wifi.SCAN_S, until=lambda: nm.active == 'rg2w-wifi')
+    c.eq(nm.active, 'rg2w-wifi', 'scan impossible: the periodic retry still brings the network back')
+    c.check(t >= wifi.AP_RETRY_S - wifi.SCAN_S, 'not before the blind delay (%d s)' % t)
+    c.eq(logs().count('Scan impossible while the access point is active'), 1, 'the limitation is logged once')
+
+    # scan failing for another reason: patience, then the blind retry
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=secretpass1\n')
+    sup.start()
+    nm.scan_rc, nm.scan_err = 240, 'command failed: Invalid argument (-22)'
+    run_for(sup, 5 * wifi.SCAN_S)
+    c.eq(sup.ap_scan_dead, False, 'a few failures: not given up yet')
+    run_for(sup, 3 * wifi.SCAN_S)
+    c.eq(sup.ap_scan_dead, True, 'six failures in a row: blind mode')
+
+    # hidden network: it cannot be seen by a scan, blind retry
+    nm, sup = sup_for('SSID=Hidden\nPASSWORD=secretpass1\nHIDDEN=1\n', visible={}, hidden={'Hidden'})
+    sup.start()
+    c.eq(nm.active, 'rg2w-ap', 'hidden network absent: access point')
+    n = len(nm.scans())
+    run_for(sup, wifi.AP_RETRY_S - 2 * wifi.SCAN_S)
+    c.eq(len(nm.scans()), n, 'hidden network: no useless scan')
+    nm.visible['Hidden'] = 'secretpass1'
+    run_for(sup, wifi.AP_RETRY_S + 2 * wifi.SCAN_S, until=lambda: nm.active == 'rg2w-wifi')
+    c.eq(nm.active, 'rg2w-wifi', 'hidden network: found by the blind retry')
+
+
+def t_visible_network_not_joined(c):
+    # the network is heard but refuses the password: the access point comes back and does not flicker every 15 s
+    nm, sup = sup_for('SSID=Guillaume\nPASSWORD=wrongpass1\n')
+    sup.start()
+    nm.visible['Guillaume'] = 'rightpass1'
+    LOGS.clear()
+    run_for(sup, 600)
+    c.eq(nm.active, 'rg2w-ap', 'wrong password: the access point is still there afterwards')
+    tries = len([x for x in nm.added() if 'rg2w-wifi' in x])
+    c.check(2 <= tries <= 6, 'attempts spaced by a growing pause: %d in 10 minutes' % tries)
+    c.contains(logs(), 'next attempt in 60 s', 'the pause is logged')
+    c.contains(logs(), 'next attempt in 120 s', 'it doubles')
+    c.lacks(logs(), 'wrongpass1', 'password never in the log')
+    sup.join_block_until = 0
+    nm.visible['Guillaume'] = 'wrongpass1'
+    run_for(sup, 60, until=lambda: nm.active == 'rg2w-wifi')
+    c.eq(nm.active, 'rg2w-wifi', 'password corrected on the phone side: joined')
+    c.eq(sup.join_backoff, wifi.JOIN_BACKOFF_MIN_S, 'pause reset after a success')
+    for _ in range(12):
+        sup.join_backoff = min(sup.join_backoff * 2, wifi.JOIN_BACKOFF_MAX_S)
+    c.eq(sup.join_backoff, wifi.JOIN_BACKOFF_MAX_S, 'the pause is capped at %d s' % wifi.JOIN_BACKOFF_MAX_S)
+
+
+def t_known_network_choice(c):
+    # nothing known is in range: the golden profile is not tried (no waiting), straight to the access point
+    nm, sup = sup_for('')
+    nm.profiles['Golden'] = {'ssid': 'Golden', 'psk': 'gpass12345', 'mode': 'infrastructure', 'args': []}
+    sup.start()
+    c.eq(nm.active, 'rg2w-ap', 'known network out of range: access point')
+    c.check(not [x for x in nm.calls if 'device' in x and 'connect' in x], 'without trying the known network')
+    # a known hidden network cannot be heard: it is still tried
+    nm, sup = sup_for('')
+    nm.profiles['Hid'] = {'ssid': 'Hid', 'psk': 'gpass12345', 'mode': 'infrastructure', 'args': []}
+    nm.visible['Hid'] = 'gpass12345'
+    nm.hidden.add('Hid')
+    nm.hidden_profiles.add('Hid')
+    sup.start()
+    c.eq(nm.active, 'Hid', 'known hidden network: tried and joined')
+    # scan impossible (iw and nmcli): everything is tried
+    nm, sup = sup_for('')
+    nm.add_known('Golden', 'Golden', 'gpass12345')
+    nm.scan_rc, nm.scan_err = 240, 'command failed: Operation not supported (-95)'
+    base = nm.run
+    nm.run = lambda args, timeout=60: (1, '', 'scan failed') if args[:1] == ['nmcli'] and 'list' in args else base(args, timeout)
+    install(nm)
+    wifi.run = nm.run
+    sup2 = wifi.Supervisor(wifi.parse_config(''))
+    sup2.start()
+    c.eq(nm.active, 'Golden', 'no scan works: the known network is tried anyway')
+
+
+def t_tick_access_point(c):
+    # "iw" missing: no way to know whether someone uses the access point -> it stays, a single warning
     nm, sup = sup_for('SSID=Home\nPASSWORD=secretpass1\n')
     sup.start()
     nm.iw_rc = 127
-    for _ in range(3):
-        CLOCK[0] += wifi.AP_RETRY_S + 1
-        sup.tick()
+    nm.visible['Home'] = 'secretpass1'
+    run_for(sup, 120)
     c.eq(logs().count('Command "iw" unavailable'), 1, '"iw" warning only once')
     c.eq(nm.active, 'rg2w-ap', 'and the access point stays in place')
+
+    # blind retry (hidden network still absent): the access point comes back without noise in the log
+    nm, sup = sup_for('SSID=Hid\nPASSWORD=secretpass1\nHIDDEN=1\n')
+    sup.start()
+    LOGS.clear()
+    n = len([x for x in nm.added() if 'rg2w-ap' in x])
+    run_for(sup, 3 * wifi.AP_RETRY_S + 10)
+    c.eq(nm.active, 'rg2w-ap', 'the access point comes back while the network is still absent')
+    c.check(len([x for x in nm.added() if 'rg2w-ap' in x]) - n >= 2, 'it was recreated at each blind retry')
+    c.eq(len(LOGS), 0, 'without filling the log (%d lines)' % len(LOGS))
+    c.eq(sup.quiet, False, 'quiet mode reset')
 
 
 def t_loop_and_main(c):
@@ -421,8 +689,10 @@ def t_loop_and_main(c):
 
 def main():
     c = Checker('wifi')
-    for fn in (t_config, t_run_masks_secrets, t_boot_target_ok, t_boot_wrong_password_falls_back,
-               t_boot_no_network_starts_ap, t_boot_variants, t_tick_lost_and_recover, t_tick_access_point,
+    for fn in (t_config, t_iw_scan_parsing, t_access_point_name, t_run_masks_secrets, t_boot_target_ok, t_boot_wrong_password_falls_back,
+               t_boot_no_network_starts_ap, t_boot_variants, t_tick_lost_and_recover,
+               t_lost_network_opens_access_point_at_once, t_access_point_scans_and_rejoins, t_access_point_in_use_is_kept,
+               t_access_point_scan_failures, t_visible_network_not_joined, t_known_network_choice, t_tick_access_point,
                t_loop_and_main):
         print('-', fn.__name__)
         c.run(fn)

@@ -104,7 +104,7 @@ The Raspberry Pi Zero 2 W has no 5 GHz WiFi.
 
 **How do I find the address of the guitar?**
 `http://rg2w.local` if your system resolves `.local` names; the IP address is shown at the top of the page and in your
-router; on the guitar's own network it is `http://192.168.4.1`.
+router; on the guitar's own network it is `http://rg2w/` (or `http://192.168.4.1`).
 
 **Is the page protected by a password?**
 No, except the *Terminal* tab. Anyone who can reach the guitar on the network can change the presets and the settings. Use it on a

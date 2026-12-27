@@ -34,7 +34,7 @@ backups, read the statistics. This guide goes through the page one step at a tim
    (see [`05-installation.md`](05-installation.md) and [`04-hardware.md`](04-hardware.md)).
 2. Connect the phone or the computer to **the same WiFi network** as the guitar and open `http://rg2w.local`
    (or the IP address of the guitar if your system does not resolve `.local` names).
-3. If the guitar cannot join a network it creates its own one, `RG2W`: connect to it and open `http://192.168.4.1`
+3. If the guitar cannot join a network it creates its own one, `RG2W`: connect to it and open `http://rg2w/` (or `http://192.168.4.1`)
    (see [`06-wifi.md`](06-wifi.md)).
 
 The page is made for a phone held upright (it also works on a computer). The seven tabs, side by side, as they look on a phone:

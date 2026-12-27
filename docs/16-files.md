@@ -57,6 +57,7 @@ In the release zip, `docs/` and `tests/` are replaced by the PDF guide: see the 
 | `/etc/security/limits.d/audio.conf` | real-time priority and unlimited locked memory for the `audio` group |
 | `/etc/modules-load.d/i2c-dev.conf` | loads the I²C module at each start (battery sensor) |
 | `/etc/NetworkManager/conf.d/99-rg2w-wifi-powersave.conf` | turns WiFi power saving off ([`06-wifi.md`](06-wifi.md#no-wifi-power-saving)) |
+| `/etc/NetworkManager/dnsmasq-shared.d/rg2w.conf` | the name `rg2w` for the guitar's page on its own access point (read by the `dnsmasq` of the sharing, see [`06-wifi.md`](06-wifi.md)) |
 | `/etc/wireplumber/wireplumber.conf.d/51-bluetooth-headless.conf` | makes Bluetooth work without a desktop session |
 | `/etc/wireplumber/wireplumber.conf.d/53-no-suspend.conf` | never suspends idle audio devices |
 | `/etc/wireplumber/wireplumber.conf.d/55-no-auto-irig.conf` | stops PipeWire from connecting the iRig by itself (the guitar links it) |

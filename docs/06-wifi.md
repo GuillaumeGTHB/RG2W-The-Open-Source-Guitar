@@ -4,6 +4,18 @@ The Pi Zero 2 W only has 2.4 GHz WiFi. A small service (`guitarfx-wifi`, file
 `src/usr/local/bin/guitarfx-wifi.py`) handles the connection so that the guitar is **always reachable**: on your
 network if possible, otherwise on its own access point.
 
+## At a glance
+
+| Where the guitar is | WiFi to join | Password | Address to open |
+|---|---|---|---|
+| on your own network (the one set in `wifi.txt`) | your network | your own | `http://rg2w.local`, or the IP address shown at the top of the page |
+| no known network: it creates its own WiFi | `RG2W` | `rg2w-guitar` (default), or the `AP_PASSWORD` line of `wifi.txt` if there is one | **`http://rg2w/`**, or `http://192.168.4.1` |
+
+When your network disappears, the guitar opens `RG2W` by itself; it looks for your network every 15 seconds and joins it again
+as soon as it is back (not while a device is connected to `RG2W`, so that your session is not cut). Type the final `/` of
+`http://rg2w/`: with just `rg2w`, a browser may start a search instead of opening the page. `tools/deploy.py --first-install`
+sets a random `AP_PASSWORD` and shows it once; the default `rg2w-guitar` is public.
+
 ## The `wifi.txt` file
 
 Location: `/boot/firmware/wifi.txt` (the boot partition can be read from a PC: put the SD card in the reader).
@@ -39,15 +51,27 @@ At startup:
 3. otherwise it keeps or resumes a network **already known** to the system (for example the one entered in Raspberry Pi
    Imager);
 4. otherwise it creates the **fallback access point**: WPA2 network `RG2W`, guitar address `192.168.4.1`.
-   Connect a phone to this network, open `http://192.168.4.1`, tab *Settings → Network*.
+   Connect a phone to this network, open `http://rg2w/` (or `http://192.168.4.1`), tab *Settings → Network*.
+   Type the final `/`: with just `rg2w`, a browser may start a search instead of opening the page. The name comes from
+   `src/etc/NetworkManager/dnsmasq-shared.d/rg2w.conf`, read by the `dnsmasq` that NetworkManager starts for the access
+   point; the address itself works the same.
 
-It then checks every 20 s:
+It then checks the connection every 5 s:
 
-- network lost for more than 60 s → new attempt;
-- access point active **with no client at all** → it retries the network every 2 minutes (a phone's hotspot may be
-  switched on after the Pi);
-- access point **in use by a device** → never shut down. `iw` is needed to know whether there are clients; without `iw`,
-  the access point is only left at the next boot.
+- **network lost** (for example the phone's hotspot is switched off) → the access point opens within a few tens of
+  seconds: a 5 s check that filters a micro-outage, a quick scan, then the access point itself. Nothing is tried on a
+  network that is not in range, so there is no long wait;
+- **access point active with no client at all** → the Pi looks for your network every 15 s, without leaving the access
+  point (`iw dev wlan0 scan`). As soon as the network is in range, it leaves the access point and joins it. This works the
+  other way round as often as you like (hotspot off → `RG2W`, hotspot on → your network);
+- **network in range but refused** (wrong password, signal too weak) → the access point comes back, and the next attempt
+  waits 60 s, then 2 min, 4 min, up to 10 min, so that `RG2W` does not flicker. The reason is in the log;
+- **access point in use by a device** → never shut down, and no scan while a device is on it (a scan briefly interrupts
+  the access point). `iw` is needed to know whether there are clients; without `iw`, the access point is only left at the
+  next boot;
+- **scan impossible while the access point is active** (some WiFi drivers refuse) or **hidden network** (`HIDDEN=1`, it
+  cannot be heard) → the network is retried blindly every 2 minutes instead, and the access point is briefly interrupted
+  each time.
 
 The profiles created by the service (`rg2w-wifi`, `rg2w-ap`) are **never written to disk** (`nmcli … save no`): they
 disappear at shutdown and are recreated at startup. The service never writes a password to the log.
@@ -96,8 +120,8 @@ iw dev wlan0 station dump                        # connected devices (in access 
 
 | Symptom | Lead |
 |---|---|
-| The Pi does not show up on the network | wait 2 minutes, then look for the `RG2W` network; check the WiFi regulatory country (Raspberry Pi Imager or `raspi-config`) |
-| Stuck on the access point although the network is back | normal as long as a device is connected to the access point; otherwise wait 2 to 3 minutes |
+| The Pi does not show up on the network | wait 30 s, then look for the `RG2W` network; check the WiFi regulatory country (Raspberry Pi Imager or `raspi-config`) |
+| Stuck on the access point although the network is back | normal as long as a device is connected to the access point; otherwise wait 15 to 30 s (2 to 3 minutes for a hidden network, or after a refused password) |
 | "Password required" when saving from the page | you changed the network name without entering its password |
 | Password refused | the log says so; the service goes back to the known network or to the access point |
 

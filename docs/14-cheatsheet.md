@@ -9,6 +9,7 @@ Every command of the guides, in one place. They are typed on the Raspberry Pi ov
 |---|---|---|
 | `ssh rg2w@rg2w.local` | opens a session on the guitar (or use the IP address instead of the name) | [`05-installation.md`](05-installation.md) |
 | `ssh rg2w@192.168.4.1` | the same, when you are on the guitar's own network `RG2W` | [`06-wifi.md`](06-wifi.md) |
+| `http://rg2w/` | the web page, when you are on the guitar's own network `RG2W` (password `rg2w-guitar` unless `wifi.txt` has an `AP_PASSWORD`) | [`06-wifi.md`](06-wifi.md) |
 | `scp "rg2w@rg2w.local:Audio Backup/*.wav" .` | copies the recordings to the current folder of your computer | [`01-tour.md`](01-tour.md#recording) |
 
 ## Is it working?

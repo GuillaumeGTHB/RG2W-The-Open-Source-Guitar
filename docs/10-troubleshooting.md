@@ -71,7 +71,7 @@ level* (see [`02-sound.md`](02-sound.md#volume-the-four-levels)).
 ## The page does not answer
 
 1. **The right address?** `http://rg2w.local` works if your computer resolves `.local` names; if not, use the IP address of the
-   guitar given by your router. On the guitar's own network, use `http://192.168.4.1`.
+   guitar given by your router. On the guitar's own network, use `http://rg2w/` (or `http://192.168.4.1`).
 2. **Same network?** The phone or computer must be on the same WiFi as the guitar (not on a guest network that isolates devices).
 3. **Is the service running?** `systemctl status guitarfx`.
 4. **Port 80**: the program is allowed to listen on port 80 by `setcap`. Check `getcap $(readlink -f $(which python3))`: it
@@ -83,8 +83,8 @@ level* (see [`02-sound.md`](02-sound.md#volume-the-four-levels)).
 
 | Symptom | Lead |
 |---|---|
-| the guitar does not show up on the network | wait 2 minutes, then look for the `RG2W` network; check the WiFi regulatory country (Raspberry Pi Imager, or `sudo raspi-config`); the Raspberry Pi Zero 2 W has **2.4 GHz only** |
-| stuck on the access point although the network is back | normal while a device is connected to the access point; otherwise wait 2 to 3 minutes |
+| the guitar does not show up on the network | wait 30 s, then look for the `RG2W` network; check the WiFi regulatory country (Raspberry Pi Imager, or `sudo raspi-config`); the Raspberry Pi Zero 2 W has **2.4 GHz only** |
+| stuck on the access point although the network is back | normal while a device is connected to the access point; otherwise wait 15 to 30 s (longer after a refused password: the pause grows from 1 to 10 minutes) |
 | "Password required" when saving from the page | you changed the network name without entering its password |
 | password refused | the log says so (`journalctl -u guitarfx-wifi -n 50 --no-pager`); the service goes back to the known network or to the access point |
 | "permission error" when saving from the page | edit `/boot/firmware/wifi.txt` over SSH with `sudo nano` ([`06-wifi.md`](06-wifi.md)) |

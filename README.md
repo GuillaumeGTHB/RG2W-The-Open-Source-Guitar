@@ -58,6 +58,18 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 
 **Prefer to read it here?** The guides are in [`docs/`](docs/), **numbered in the order to read them**.
 
+**How do I reach the guitar?**
+
+| Where the guitar is | WiFi to join | Password | Address to open |
+|---|---|---|---|
+| on your own network (the one set in `wifi.txt`) | your network | your own | `http://rg2w.local`, or the IP address shown at the top of the page |
+| no known network: it creates its own WiFi | `RG2W` | `rg2w-guitar` (default), or the `AP_PASSWORD` line of `wifi.txt` if there is one | **`http://rg2w/`**, or `http://192.168.4.1` |
+
+When your network disappears, the guitar opens `RG2W` by itself; it looks for your network every 15 seconds and joins it again
+as soon as it is back (not while a device is connected to `RG2W`, so that your session is not cut). Type the final `/` of
+`http://rg2w/`: with just `rg2w`, a browser may start a search instead of opening the page. `tools/deploy.py --first-install`
+sets a random `AP_PASSWORD` and shows it once; the default `rg2w-guitar` is public.
+
 **What do you want to do?** (The numbers are those of the guides, and the chapter numbers of the PDF.)
 
 | You want to… | Read |
@@ -129,7 +141,7 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 | **Status LED** | on while the guitar starts, blinking fast on an audio error, a short flash every five seconds while a Bluetooth device is connected |
 | **Speakers** | two small amplifiers and speakers in the body, a headphone jack and the charging socket on the panel |
 
-**On the web page and the server** (`http://rg2w.local`, or `http://192.168.4.1` on the guitar's own WiFi), made for a phone:
+**On the web page and the server** (`http://rg2w.local`, or `http://rg2w/` on the guitar's own WiFi), made for a phone:
 
 | | |
 |---|---|
@@ -152,7 +164,7 @@ Each of these is explained in [01 · A tour of the guitar](docs/01-tour.md) (the
 <details>
 <summary><h2>The web page</h2></summary>
 
-Open `http://rg2w.local` (or `http://192.168.4.1` on the guitar's own WiFi) from a phone or a computer.
+Open `http://rg2w.local` (or `http://rg2w/` on the guitar's own WiFi) from a phone or a computer.
 [`docs/03-web-page.md`](docs/03-web-page.md) shows **each tab as a whole page, on a phone (1080 x 1920) and on a computer (1920 x 1200)**, then explains **every button, step by
 step, with one screenshot per step** (the red frame marks the zone being explained):
 
